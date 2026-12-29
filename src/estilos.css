@@ -1178,6 +1178,7 @@ html[data-entrada="muestra"] body {
   display: flex;
   gap: 8px;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
   margin: 24px calc(var(--margen) * -1) 0;
   padding: 2px var(--margen) 12px;
@@ -3238,8 +3239,15 @@ html:not([data-entrada]) .vitrina__diapo--activa .vitrina__texto > * {
   grid-auto-columns: calc((100% - 10px) / 2);
   gap: 10px;
   overflow-x: auto;
+  /* Solo de lado: el dedo que baja sigue bajando la página */
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
+}
+.carrusel__pista .tarjeta[data-revelar] {
+  transform: none;
 }
 .carrusel__pista::-webkit-scrollbar {
   display: none;
@@ -3641,6 +3649,7 @@ html:not([data-entrada]) .vitrina__diapo--activa .vitrina__texto > * {
   flex-wrap: nowrap;
   justify-content: flex-start;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
   margin: 0;
   padding: 2px;
