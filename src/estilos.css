@@ -525,6 +525,9 @@ html[data-entrada="muestra"] body {
   from {
     transform: translateY(105%);
   }
+  to {
+    transform: none;
+  }
 }
 @keyframes letra {
   from {
