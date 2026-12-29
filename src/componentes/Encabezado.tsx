@@ -1,28 +1,28 @@
 import { useEffect, useRef, useState } from "react";
+import { Buscador } from "./Buscador";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { deSeccion, porNovedad, SECCIONES, tienda, type Seccion } from "../datos";
 import { bolsa, unidades, useBolsa } from "../estado/bolsa";
 import { useAtraparFoco, useBloquearScroll, conTransicion } from "../lib/util";
-import { Logo } from "../marca/Logo";
+import { Leon, Logo, Palabra } from "../marca/Logo";
 import { FotoProducto } from "./FotoProducto";
 import { Icono, IconoInstagram, IconoWhatsApp } from "./Iconos";
 import { tiene } from "../avance";
 import { enlaceWhatsApp } from "../datos";
 
 function Anuncios() {
-  const [i, setI] = useState(0);
-  const [pausa, setPausa] = useState(false);
   const lista = tienda.anuncios;
-  useEffect(() => {
-    if (pausa || lista.length < 2) return;
-    const t = setInterval(() => setI((n) => (n + 1) % lista.length), 4200);
-    return () => clearInterval(t);
-  }, [pausa, lista.length]);
+  const fila = (copia: boolean) => (
+    <div className="anuncios__fila" aria-hidden={copia || undefined}>
+      {[...lista, ...lista].map((t, i) => (
+        <span key={i}>{t}</span>
+      ))}
+    </div>
+  );
   return (
-    <div className="anuncios" role="region" aria-label="Anuncios" onMouseEnter={() => setPausa(true)} onMouseLeave={() => setPausa(false)}>
-      <p key={i} className="anuncios__texto">
-        {lista[i]}
-      </p>
+    <div className="anuncios" role="region" aria-label="Anuncios">
+      {fila(false)}
+      {fila(true)}
     </div>
   );
 }
@@ -94,9 +94,9 @@ function MenuMovil({ abierto, cerrar }: { abierto: boolean; cerrar: () => void }
             </li>
           ))}
           <li style={{ ["--i" as string]: 4 }}>
-            <NavLink to="/personaliza" onClick={cerrar} className="rojo">
-              Personaliza
-            </NavLink>
+            <Link to="/tienda?orden=nuevo" onClick={cerrar} className="rojo">
+              Lo nuevo
+            </Link>
           </li>
         </ul>
         <ul className="menu-movil__otros" style={{ ["--i" as string]: 5 }}>
@@ -144,6 +144,7 @@ export function Encabezado() {
   const [arriba, setArriba] = useState(true);
   const [panel, setPanel] = useState<Seccion | null>(null);
   const [menu, setMenu] = useState(false);
+  const [buscar, setBuscar] = useState(false);
   const enInicio = pathname === "/";
 
   useEffect(() => {
@@ -156,14 +157,13 @@ export function Encabezado() {
   useEffect(() => {
     setPanel(null);
     setMenu(false);
+    setBuscar(false);
   }, [pathname]);
-
-  const transparente = enInicio && arriba && !panel;
 
   return (
     <>
       <Anuncios />
-      <header className="encabezado" data-transparente={transparente || undefined} data-compacto={!arriba || undefined} onMouseLeave={() => setPanel(null)}>
+      <header className="encabezado" data-compacto={!arriba || undefined} onMouseLeave={() => setPanel(null)}>
         <div className="encabezado__fila">
           <div className="encabezado__izq">
             {!enInicio && (
@@ -181,43 +181,51 @@ export function Encabezado() {
             >
               <Icono nombre="menu" />
             </button>
-            <nav className="nav" aria-label="Principal">
-              <ul>
-                {SECCIONES.map((s) => (
-                  <li key={s.id} onMouseEnter={() => setPanel(s.id)}>
-                    <NavLink to={`/${s.id}`} className="nav__enlace" viewTransition={conTransicion}>
-                      {s.nombre}
-                    </NavLink>
-                    <button
-                      type="button"
-                      className="nav__abrir"
-                      aria-label={`Ver tipos de prenda de ${s.nombre}`}
-                      aria-expanded={panel === s.id}
-                      aria-controls={`panel-${s.id}`}
-                      onClick={() => setPanel(panel === s.id ? null : s.id)}
-                    >
-                      <Icono nombre="abajo" />
-                    </button>
-                  </li>
-                ))}
-                <li onMouseEnter={() => setPanel(null)}>
-                  <NavLink to="/personaliza" className="nav__enlace nav__enlace--rojo" viewTransition={conTransicion}>
-                    Personaliza
-                  </NavLink>
-                </li>
-              </ul>
-            </nav>
+            <Link to="/" className="encabezado__logo" aria-label={`${tienda.nombre}, ir al inicio`} viewTransition={conTransicion}>
+              <Leon className="encabezado__leon" />
+              <Palabra className="encabezado__palabra" />
+            </Link>
           </div>
 
-          <Link to="/" className="encabezado__logo" aria-label={`${tienda.nombre}, ir al inicio`} viewTransition={conTransicion}>
-            <Logo />
-          </Link>
+          <nav className="nav" aria-label="Principal">
+            <ul>
+              {SECCIONES.map((s) => (
+                <li key={s.id} onMouseEnter={() => setPanel(s.id)}>
+                  <NavLink to={`/${s.id}`} className="nav__enlace" viewTransition={conTransicion}>
+                    {s.nombre}
+                  </NavLink>
+                  <button
+                    type="button"
+                    className="nav__abrir"
+                    aria-label={`Ver tipos de prenda de ${s.nombre}`}
+                    aria-expanded={panel === s.id}
+                    aria-controls={`panel-${s.id}`}
+                    onClick={() => setPanel(panel === s.id ? null : s.id)}
+                  >
+                    <Icono nombre="abajo" />
+                  </button>
+                </li>
+              ))}
+              <li onMouseEnter={() => setPanel(null)}>
+                <Link to="/tienda?orden=nuevo" className="nav__enlace nav__enlace--rojo">
+                  Lo nuevo
+                </Link>
+              </li>
+              <li onMouseEnter={() => setPanel(null)}>
+                <NavLink to="/tienda" end className="nav__enlace nav__enlace--dorado">
+                  Toda la tienda
+                </NavLink>
+              </li>
+            </ul>
+          </nav>
 
           <div className="encabezado__der">
+            <button type="button" className="boton-icono" aria-label="Buscar productos" onClick={() => setBuscar(true)}>
+              <Icono nombre="lupa" />
+            </button>
             {tiene("contacto") && (
-              <Link to="/contacto" className="contacto-boton" viewTransition={conTransicion} aria-label="Contáctanos">
+              <Link to="/contacto" className="boton-icono solo-escritorio" viewTransition={conTransicion} aria-label="Contáctanos" title="Contáctanos">
                 <Icono nombre="correo" />
-                <span>Contáctanos</span>
               </Link>
             )}
             <a
@@ -238,11 +246,9 @@ export function Encabezado() {
                 aria-label={`Abrir la bolsa, ${n} ${n === 1 ? "producto" : "productos"}`}
               >
                 <Icono nombre="bolsa" />
-                {n > 0 && (
-                  <span key={n} className="bolsa-boton__n" aria-hidden="true">
-                    {n}
-                  </span>
-                )}
+                <span key={n} className="bolsa-boton__n" aria-hidden="true">
+                  {n}
+                </span>
               </button>
             )}
           </div>
@@ -250,6 +256,7 @@ export function Encabezado() {
         {panel && <Panel seccion={panel} cerrar={() => setPanel(null)} />}
       </header>
       <MenuMovil abierto={menu} cerrar={() => setMenu(false)} />
+      <Buscador abierto={buscar} cerrar={() => setBuscar(false)} />
     </>
   );
 }

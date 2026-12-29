@@ -180,15 +180,6 @@ function Ficha({ id }: { id: string }) {
               </details>
               <details>
                 <summary>
-                  Hazla tuya <Icono nombre="abajo" />
-                </summary>
-                <p>
-                  Le ponemos tu nombre, tu número o el logo de tu empresa, desde una sola unidad. <Link to="/personaliza">Diseñala en Personaliza</Link> o
-                  escríbenos.
-                </p>
-              </details>
-              <details>
-                <summary>
                   Pedido y entrega <Icono nombre="abajo" />
                 </summary>
                 <p>

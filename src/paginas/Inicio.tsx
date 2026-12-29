@@ -1,317 +1,339 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { color, deSeccion, enlaceWhatsApp, porNovedad, productos, SECCIONES, tienda, type Seccion } from "../datos";
+import { enlaceWhatsApp, porNovedad, productos, SECCIONES, tienda, type Producto } from "../datos";
 import { Icono, IconoInstagram, IconoWhatsApp } from "../componentes/Iconos";
-import { Contacto } from "../componentes/Contacto";
 import { TarjetaProducto } from "../componentes/TarjetaProducto";
-import { useTitulo, conTransicion } from "../lib/util";
-import { Leon, Palabra } from "../marca/Logo";
-import { CapaDiseno } from "../prendas/CapaDiseno";
-import { tiene } from "../avance";
-import { CapaPrenda } from "../prendas/Prenda";
+import { Escena } from "../componentes/Escena";
+import { useTitulo, conTransicion, sinMovimiento } from "../lib/util";
+import { Palabra } from "../marca/Logo";
 
-function Portada() {
-  const leon = useRef<HTMLDivElement>(null);
-  // El león de fondo se mueve un poco más lento que la página
+/* ---------- Vitrina: el carrusel grande de arriba ---------- */
+
+const DIAPOSITIVAS = [
+  {
+    escena: "nuevo",
+    sobre: "Temporada 2026",
+    titulo: ["Nueva", "colección"],
+    texto: "Camisetas, buzos y gorras con el león de Schuster. Recién llegadas a la tienda.",
+    boton: "Comprar ahora",
+    enlace: "/tienda?orden=nuevo",
+  },
+  {
+    escena: "dama",
+    sobre: "Para ella",
+    titulo: ["Dama"],
+    texto: "Cortes entallados, tops y joggers para moverte todo el día.",
+    boton: "Ver dama",
+    enlace: "/dama",
+  },
+  {
+    escena: "hombre",
+    sobre: "Para él",
+    titulo: ["Hombre"],
+    texto: "Básicos de algodón, chaquetas y jeans que combinan con todo.",
+    boton: "Ver hombre",
+    enlace: "/hombre",
+  },
+  {
+    escena: "accesorios",
+    sobre: "Completa tu pinta",
+    titulo: ["Accesorios"],
+    texto: "Gorras, viseras, tulas y morrales con la marca.",
+    boton: "Ver accesorios",
+    enlace: "/accesorios",
+  },
+];
+
+function Vitrina() {
+  const [i, setI] = useState(0);
+  const [pausa, setPausa] = useState(false);
+  const total = DIAPOSITIVAS.length;
+  const ir = (n: number) => setI((n + total) % total);
+
   useEffect(() => {
-    const el = leon.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let pendiente = false;
-    const mover = () => {
-      if (pendiente) return;
-      pendiente = true;
-      requestAnimationFrame(() => {
-        el.style.transform = `translate3d(0, ${window.scrollY * 0.18}px, 0)`;
-        pendiente = false;
-      });
-    };
-    addEventListener("scroll", mover, { passive: true });
-    return () => removeEventListener("scroll", mover);
-  }, []);
+    if (pausa || sinMovimiento()) return;
+    const t = setTimeout(() => setI((n) => (n + 1) % total), 6500);
+    return () => clearTimeout(t);
+  }, [i, pausa, total]);
+
+  // Deslizar con el dedo en el celular
+  const toque = useRef<number | null>(null);
 
   return (
-    <section className="portada" aria-labelledby="titulo-portada">
-      <div className="portada__fondo" aria-hidden="true">
-        <div className="portada__cinta">
-          <Palabra />
-          <Palabra />
-          <Palabra />
-          <Palabra />
-        </div>
-        <div className="portada__cinta portada__cinta--al-reves">
-          <Palabra />
-          <Palabra />
-          <Palabra />
-          <Palabra />
-        </div>
+    <section
+      className="vitrina"
+      aria-roledescription="carrusel"
+      aria-label="Colecciones"
+      onMouseEnter={() => setPausa(true)}
+      onMouseLeave={() => setPausa(false)}
+      onFocus={() => setPausa(true)}
+      onBlur={() => setPausa(false)}
+      onTouchStart={(e) => (toque.current = e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (toque.current == null) return;
+        const dx = e.changedTouches[0].clientX - toque.current;
+        toque.current = null;
+        if (Math.abs(dx) > 50) ir(i + (dx < 0 ? 1 : -1));
+      }}
+    >
+      <div className="vitrina__fondo" aria-hidden="true">
+        <Palabra className="vitrina__palabra" />
       </div>
-      <div className="portada__leon" ref={leon} aria-hidden="true">
-        <Leon />
-      </div>
-
-      <div className="portada__prendas" aria-hidden="true">
-        <svg className="flota flota--1" viewBox="0 0 400 500">
-          <CapaPrenda forma="camiseta" color={color("Rojo").hex} estampado="leon" sombra={false} />
-        </svg>
-        <svg className="flota flota--2" viewBox="0 0 400 500">
-          <CapaPrenda forma="buzo" color={color("Arena").hex} estampado="leon" sombra={false} />
-        </svg>
-        <svg className="flota flota--3" viewBox="0 0 400 500">
-          <CapaPrenda forma="gorra" color={color("Blanco").hex} estampado="leon" sombra={false} />
-        </svg>
-      </div>
-
-      <div className="portada__texto">
-        <p className="sobretitulo portada__sobre" data-entra style={{ ["--i" as string]: 0 }}>
-          Barranquilla, Colombia
-        </p>
-        <h1 id="titulo-portada" className="portada__titulo">
-          <span className="linea-mascara">
-            <span data-entra style={{ ["--i" as string]: 1 }}>
-              Diseñamos
-            </span>
-          </span>
-          <span className="linea-mascara">
-            <span data-entra style={{ ["--i" as string]: 2 }}>
-              tu <em>estilo</em>
-            </span>
-          </span>
-        </h1>
-        <p className="portada__bajada" data-entra style={{ ["--i" as string]: 3 }}>
-          Ropa para hombre, dama y niños, accesorios y prendas con tu nombre o tu logo desde una sola unidad.
-        </p>
-        <div className="portada__botones" data-entra style={{ ["--i" as string]: 4 }}>
-          <Link to="/tienda" className="boton boton--claro" viewTransition={conTransicion}>
-            <span>Ver la tienda</span>
-          </Link>
-          <Link to="/personaliza" className="boton boton--borde-claro" viewTransition={conTransicion}>
-            <span>Personaliza la tuya</span>
-          </Link>
-        </div>
-      </div>
-
-      <a href="#secciones" className="portada__bajar" aria-label="Bajar a las secciones">
-        <span />
-      </a>
-    </section>
-  );
-}
-
-const MOSAICO: Record<Seccion, { fondo: string; forma: string; color: string; estampado: "leon" | "logo" | "palabra" }> = {
-  hombre: { fondo: "#1a1a1a", forma: "camiseta", color: "Rojo", estampado: "leon" },
-  dama: { fondo: "#e9c9c3", forma: "camiseta-dama", color: "Negro", estampado: "leon" },
-  infantil: { fondo: "#f1c232", forma: "buzo", color: "Rojo", estampado: "leon" },
-  accesorios: { fondo: "#d9c9a8", forma: "gorra", color: "Negro", estampado: "leon" },
-};
-
-function Secciones() {
-  return (
-    <section className="bloque" id="secciones" aria-labelledby="titulo-secciones">
-      <div className="bloque__cabeza" data-revelar>
-        <h2 id="titulo-secciones" className="titular">
-          Compra por sección
-        </h2>
-      </div>
-      <div className="mosaico">
-        {SECCIONES.map((s, i) => {
-          const m = MOSAICO[s.id];
-          return (
-            <Link
-              key={s.id}
-              to={`/${s.id}`}
-              className={`mosaico__item${s.id === "hombre" ? " mosaico__item--oscuro" : ""}`}
-              style={{ ["--fondo" as string]: m.fondo, ["--retraso" as string]: `${i * 90}ms` }}
-              data-revelar
-              viewTransition={conTransicion}
-            >
-              <svg className="mosaico__prenda" viewBox="0 0 400 500" aria-hidden="true">
-                <CapaPrenda forma={m.forma} color={color(m.color).hex} estampado={m.estampado} />
-              </svg>
-              <span className="mosaico__nombre">{s.nombre}</span>
-              <span className="mosaico__ver">
-                Ver todo <Icono nombre="flecha" />
-              </span>
+      {DIAPOSITIVAS.map((d, k) => (
+        <div
+          key={d.escena}
+          className={`vitrina__diapo${k === i ? " vitrina__diapo--activa" : ""}`}
+          role="group"
+          aria-roledescription="diapositiva"
+          aria-label={`${k + 1} de ${total}: ${d.titulo.join(" ")}`}
+          aria-hidden={k !== i}
+          inert={k !== i}
+        >
+          <Escena id={d.escena} className="vitrina__escena" />
+          <div className="vitrina__texto">
+            <p className="vitrina__sobre">{d.sobre}</p>
+            {k === 0 ? (
+              <h1 className="vitrina__titulo">
+                {d.titulo.map((t) => (
+                  <span key={t}>{t}</span>
+                ))}
+              </h1>
+            ) : (
+              <h2 className="vitrina__titulo">
+                {d.titulo.map((t) => (
+                  <span key={t}>{t}</span>
+                ))}
+              </h2>
+            )}
+            <p className="vitrina__bajada">{d.texto}</p>
+            <Link to={d.enlace} className="boton boton--rojo" viewTransition={conTransicion}>
+              <span>{d.boton}</span>
+              <Icono nombre="flecha" />
             </Link>
-          );
-        })}
+          </div>
+        </div>
+      ))}
+      <button type="button" className="flecha-redonda vitrina__ir vitrina__ir--izq" onClick={() => ir(i - 1)} aria-label="Anterior">
+        <Icono nombre="izquierda" />
+      </button>
+      <button type="button" className="flecha-redonda vitrina__ir vitrina__ir--der" onClick={() => ir(i + 1)} aria-label="Siguiente">
+        <Icono nombre="derecha" />
+      </button>
+      <div className="puntos vitrina__puntos">
+        {DIAPOSITIVAS.map((d, k) => (
+          <button key={d.escena} type="button" aria-label={`Ir a ${d.titulo.join(" ")}`} aria-current={k === i} onClick={() => setI(k)} />
+        ))}
       </div>
     </section>
   );
 }
 
-function Carril({ titulo, enlace, lista, id }: { titulo: string; enlace: string; lista: typeof productos; id: string }) {
+/* ---------- Las cuatro categorías ---------- */
+
+function Categorias() {
+  return (
+    <section className="categorias" id="secciones" aria-label="Compra por categoría">
+      {SECCIONES.map((s, i) => (
+        <Link
+          key={s.id}
+          to={`/${s.id}`}
+          className="categoria"
+          data-revelar
+          style={{ ["--retraso" as string]: `${i * 80}ms` }}
+          viewTransition={conTransicion}
+        >
+          <Escena id={s.id} className="categoria__escena" />
+          <span className="categoria__nombre">{s.nombre}</span>
+          <span className="categoria__ver">
+            Comprar <Icono nombre="flecha" />
+          </span>
+        </Link>
+      ))}
+    </section>
+  );
+}
+
+/* ---------- Carrusel de productos con flechas y puntos ---------- */
+
+function Carrusel({ lista, id }: { lista: Producto[]; id: string }) {
   const pista = useRef<HTMLDivElement>(null);
-  const [borde, setBorde] = useState({ inicio: true, fin: false });
+  const [paginas, setPaginas] = useState(1);
+  const [pagina, setPagina] = useState(0);
+
   const medir = () => {
     const el = pista.current;
-    if (el) setBorde({ inicio: el.scrollLeft < 8, fin: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
+    if (!el) return;
+    const n = Math.max(1, Math.round(el.scrollWidth / el.clientWidth));
+    setPaginas(n);
+    setPagina(Math.min(n - 1, Math.round(el.scrollLeft / el.clientWidth)));
   };
   useEffect(() => {
     medir();
-    window.addEventListener("resize", medir);
-    return () => window.removeEventListener("resize", medir);
-  }, []);
+    addEventListener("resize", medir);
+    return () => removeEventListener("resize", medir);
+  }, [lista]);
+
   const mover = (dir: number) => {
     const el = pista.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+    if (!el) return;
+    const fin = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+    if (dir > 0 && fin) el.scrollTo({ left: 0, behavior: "smooth" });
+    else if (dir < 0 && el.scrollLeft < 8) el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
+    else el.scrollBy({ left: dir * el.clientWidth, behavior: "smooth" });
   };
+
   return (
-    <section className="bloque" aria-labelledby={id}>
-      <div className="bloque__cabeza" data-revelar>
-        <h2 id={id} className="titular">
-          {titulo}
-        </h2>
-        <div className="bloque__acciones">
-          <Link to={enlace} className="enlace-flecha">
-            Ver todo <Icono nombre="flecha" />
+    <div className="carrusel">
+      <div className="carrusel__pista" id={id} ref={pista} onScroll={medir}>
+        {lista.map((p, k) => (
+          <TarjetaProducto key={p.id} producto={p} retraso={Math.min(k, 4) * 70} />
+        ))}
+      </div>
+      {paginas > 1 && (
+        <>
+          <button type="button" className="flecha-redonda carrusel__ir carrusel__ir--izq" onClick={() => mover(-1)} aria-label="Anteriores" aria-controls={id}>
+            <Icono nombre="izquierda" />
+          </button>
+          <button type="button" className="flecha-redonda carrusel__ir carrusel__ir--der" onClick={() => mover(1)} aria-label="Siguientes" aria-controls={id}>
+            <Icono nombre="derecha" />
+          </button>
+          <div className="puntos carrusel__puntos" aria-hidden="true">
+            {Array.from({ length: paginas }, (_, k) => (
+              <span key={k} className={k === pagina ? "punto-activo" : ""} />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Destacados por tipo de prenda ---------- */
+
+const PESTANAS: { nombre: string; tipos: string[]; enlace: string }[] = [
+  { nombre: "Camisetas", tipos: ["Camiseta"], enlace: "/tienda?tipo=Camiseta" },
+  { nombre: "Buzos", tipos: ["Buzo", "Sudadera"], enlace: "/tienda?tipo=Buzo,Sudadera" },
+  { nombre: "Chaquetas", tipos: ["Chaqueta", "Chaleco"], enlace: "/tienda?tipo=Chaqueta,Chaleco" },
+  { nombre: "Pantalones", tipos: ["Jeans", "Jogger", "Pantaloneta"], enlace: "/tienda?tipo=Jeans,Jogger,Pantaloneta" },
+  { nombre: "Camisas", tipos: ["Camisa manga corta", "Camisa manga larga", "Blusa"], enlace: "/tienda?tipo=Camisa manga corta,Camisa manga larga,Blusa" },
+  { nombre: "Gorras", tipos: ["Gorra", "Visera"], enlace: "/accesorios?tipo=Gorra,Visera" },
+];
+
+function Destacados() {
+  const [t, setT] = useState(0);
+  const pestana = PESTANAS[t];
+  const lista = productos.filter((p) => pestana.tipos.includes(p.tipo)).sort(porNovedad);
+  return (
+    <section className="vitrina-productos" aria-labelledby="titulo-destacados">
+      <h2 id="titulo-destacados" className="titulo-bloque" data-revelar>
+        Lo más pedido
+      </h2>
+      <div className="pastillas" role="tablist" aria-label="Tipo de prenda">
+        {PESTANAS.map((x, k) => (
+          <button key={x.nombre} type="button" role="tab" className="pastilla" aria-selected={k === t} aria-controls="carrusel-destacados" onClick={() => setT(k)}>
+            {x.nombre}
+          </button>
+        ))}
+      </div>
+      <div key={t} className="cambio-suave">
+        <Carrusel lista={lista} id="carrusel-destacados" />
+      </div>
+      <div className="ver-todo">
+        <Link to={pestana.enlace} className="boton boton--borde-rojo" viewTransition={conTransicion}>
+          <span>Ver todo</span>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Banner ancho de una sección y su carrusel ---------- */
+
+function Banner({ seccion, frase }: { seccion: "dama" | "hombre" | "infantil" | "accesorios"; frase: string }) {
+  const info = SECCIONES.find((s) => s.id === seccion)!;
+  return (
+    <Link to={`/${seccion}`} className="banner" data-revelar viewTransition={conTransicion}>
+      <Escena id={seccion} className="banner__escena" />
+      <span className="banner__texto">
+        <span className="banner__titulo">{info.nombre}</span>
+        <span className="banner__frase">{frase}</span>
+        <span className="boton boton--rojo">
+          <span>Comprar {info.nombre.toLowerCase()}</span>
+          <Icono nombre="flecha" />
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+function BloqueSeccion({ seccion, frase }: { seccion: "dama" | "hombre"; frase: string }) {
+  const lista = productos.filter((p) => p.seccion === seccion).sort(porNovedad).slice(0, 10);
+  return (
+    <section className="bloque-seccion" aria-label={SECCIONES.find((s) => s.id === seccion)!.nombre}>
+      <Banner seccion={seccion} frase={frase} />
+      <div className="vitrina-productos vitrina-productos--pegada">
+        <Carrusel lista={lista} id={`carrusel-${seccion}`} />
+        <div className="ver-todo">
+          <Link to={`/${seccion}`} className="boton boton--borde-rojo" viewTransition={conTransicion}>
+            <span>Ver todo</span>
           </Link>
         </div>
       </div>
-      <div className="carril-marco">
-        <div className="carril" ref={pista} onScroll={medir}>
-          {lista.map((p, i) => (
-            <TarjetaProducto key={p.id} producto={p} retraso={Math.min(i, 5) * 70} />
-          ))}
-        </div>
-        {/* Flechas sobre el carril para mover con el mouse; en celular se desliza con el dedo */}
-        <button type="button" className="carril__flecha carril__flecha--izq" onClick={() => mover(-1)} aria-label="Anteriores" hidden={borde.inicio}>
-          <Icono nombre="izquierda" />
-        </button>
-        <button type="button" className="carril__flecha carril__flecha--der" onClick={() => mover(1)} aria-label="Siguientes" hidden={borde.fin}>
-          <Icono nombre="derecha" />
-        </button>
-      </div>
     </section>
   );
 }
 
-function Banda() {
-  const frases = ["Desde una unidad", "Estampado y bordado", "Pedidos por WhatsApp", "Hombre, dama y niños", "Barranquilla"];
-  const fila = (
-    <div className="banda__fila">
-      {frases.map((f) => (
-        <span key={f}>
-          {f}
-          <Leon className="banda__leon" />
-        </span>
-      ))}
-    </div>
-  );
+function Dobles() {
   return (
-    <div className="banda" aria-label={frases.join(". ")} role="img">
-      {fila}
-      {fila}
-    </div>
-  );
-}
-
-const DEMOS = [
-  { texto: "TU NOMBRE", fuente: "'Archivo', sans-serif", tinta: "#ffffff" },
-  { texto: "Valentina", fuente: "'Caveat', cursive", tinta: "#c9a227" },
-  { texto: "EQUIPO 10", fuente: "'Graduate', serif", tinta: "#ffffff" },
-  { texto: "Tu marca", fuente: "'Playfair Display', serif", tinta: "#c4c8cc" },
-];
-
-function FranjaPersonaliza() {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => setI((n) => (n + 1) % DEMOS.length), 2400);
-    return () => clearInterval(t);
-  }, []);
-  const d = DEMOS[i];
-  return (
-    <section className="franja" aria-labelledby="titulo-franja">
-      <div className="franja__texto" data-revelar>
-        <p className="sobretitulo">Personaliza</p>
-        <h2 id="titulo-franja" className="titular titular--grande">
-          Tu nombre.
-          <br />
-          Tu logo.
-          <br />
-          Tu equipo.
-        </h2>
-        <p>Escoge la prenda y el color, escribe tu texto o sube tu logo y mira cómo queda antes de pedirla. Lo hacemos desde una sola unidad.</p>
-        <Link to="/personaliza" className="boton boton--claro" viewTransition={conTransicion}>
-          <span>Empezar a diseñar</span>
-        </Link>
-      </div>
-      <div className="franja__demo" data-revelar aria-hidden="true">
-        <svg viewBox="0 0 400 500">
-          <CapaPrenda
-            forma="camiseta"
-            color={color("Negro").hex}
-            estampado="ninguno"
-            extra={
-              <g key={i} className="franja__diseno">
-                <CapaDiseno
-                  diseno={{ tipo: "texto", texto: d.texto, fuente: d.fuente, tinta: d.tinta, x: 200, y: 190, tamano: d.texto.length > 9 ? 22 : 28 }}
-                />
-              </g>
-            }
-          />
-        </svg>
-      </div>
+    <section className="dobles" aria-label="Infantil y accesorios">
+      <Banner seccion="infantil" frase="Para el colegio, el parque y el fin de semana." />
+      <Banner seccion="accesorios" frase="Gorras, viseras, tulas y morrales." />
     </section>
   );
 }
 
-function PorSeccion() {
-  const [s, setS] = useState<Seccion>("hombre");
-  const lista = [...deSeccion(s)].sort(porNovedad).slice(0, 8);
+function LoNuevo() {
+  const lista = productos.filter((p) => p.nuevo).sort(porNovedad);
   return (
-    <section className="bloque" aria-labelledby="titulo-por-seccion">
-      <div className="bloque__cabeza" data-revelar>
-        <h2 id="titulo-por-seccion" className="titular">
-          Para cada estilo
-        </h2>
-        <div className="pestanas pestanas--grandes" role="tablist" aria-label="Sección">
-          {SECCIONES.map((x) => (
-            <button key={x.id} type="button" role="tab" aria-selected={x.id === s} aria-controls="lista-por-seccion" onClick={() => setS(x.id)}>
-              {x.nombre}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="cuadricula cuadricula--cambio" id="lista-por-seccion" role="tabpanel" key={s}>
-        {lista.map((p, i) => (
-          <TarjetaProducto key={p.id} producto={p} retraso={i * 60} />
-        ))}
-      </div>
-      <div className="bloque__pie">
-        <Link to={`/${s}`} className="boton boton--borde" viewTransition={conTransicion}>
-          <span>Ver todo {SECCIONES.find((x) => x.id === s)!.nombre.toLowerCase()}</span>
+    <section className="vitrina-productos" aria-labelledby="titulo-nuevo">
+      <h2 id="titulo-nuevo" className="titulo-bloque" data-revelar>
+        Recién llegado
+      </h2>
+      <Carrusel lista={lista} id="carrusel-nuevo" />
+      <div className="ver-todo">
+        <Link to="/tienda?orden=nuevo" className="boton boton--borde-rojo" viewTransition={conTransicion}>
+          <span>Ver todo lo nuevo</span>
         </Link>
       </div>
     </section>
   );
 }
 
-function ComoPedir() {
-  const pasos = [
-    ["Escoge", "Busca por sección, mira las cuatro fotos y escoge color y talla. Si quieres algo único, diséñalo en Personaliza."],
-    ["Revisa tu bolsa", "Ajusta cantidades y mira el total. La bolsa se queda guardada aunque cierres la página."],
-    ["Pide por WhatsApp", "Con un toque se arma el mensaje con todo tu pedido. Allá acordamos el pago y la entrega."],
+/* ---------- Beneficios ---------- */
+
+function Beneficios() {
+  const lista: [Parameters<typeof Icono>[0]["nombre"], string, string][] = [
+    ["bolsa", "Pide por WhatsApp", "Arma tu bolsa y envíanos el pedido con un toque."],
+    ["pin", "Recoge en la tienda", `${tienda.direccion}, ${tienda.ciudad}.`],
+    ["girar", "Cambios fáciles", "Si la talla no te queda, te la cambiamos."],
+    ["check", "Compra segura", "Acordamos contigo el pago y la entrega."],
   ];
   return (
-    <section className="bloque como" id="como-pedir" aria-labelledby="titulo-como">
-      <div className="bloque__cabeza" data-revelar>
-        <h2 id="titulo-como" className="titular">
-          Así de fácil
-        </h2>
-      </div>
-      <ol className="como__pasos">
-        {pasos.map(([t, d], i) => (
-          <li key={t} data-revelar style={{ ["--retraso" as string]: `${i * 120}ms` }}>
-            <span className="como__n">0{i + 1}</span>
+    <section className="beneficios" id="como-pedir" aria-label="Cómo comprar">
+      {lista.map(([icono, t, d], k) => (
+        <div key={t} className="beneficio" data-revelar style={{ ["--retraso" as string]: `${k * 80}ms` }}>
+          <Icono nombre={icono} />
+          <div>
             <h3>{t}</h3>
             <p>{d}</p>
-          </li>
-        ))}
-      </ol>
+          </div>
+        </div>
+      ))}
     </section>
   );
 }
+
+/* ---------- Tienda física ---------- */
 
 function TiendaFisica() {
   const direccion = `${tienda.direccion}, ${tienda.ciudad}, Colombia`;
@@ -335,7 +357,7 @@ function TiendaFisica() {
       </div>
       <div className="visita__info" data-revelar>
         <p className="sobretitulo">Tienda física</p>
-        <h2 id="titulo-visita" className="titular titular--grande">
+        <h2 id="titulo-visita" className="titulo-grande">
           Visítanos
         </h2>
         <address>
@@ -343,9 +365,9 @@ function TiendaFisica() {
           <br />
           {tienda.ciudad}, Colombia
         </address>
-        <p>Ven a medirte las prendas, mira las telas y cuéntanos qué quieres estampar.</p>
+        <p>Ven a medirte las prendas, toca las telas y llévate tu pinta el mismo día.</p>
         <div className="visita__botones">
-          <a className="boton boton--claro" href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noreferrer">
+          <a className="boton boton--rojo" href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noreferrer">
             <Icono nombre="pin" />
             <span>Cómo llegar</span>
           </a>
@@ -364,26 +386,21 @@ function TiendaFisica() {
 }
 
 export default function Inicio() {
-  useTitulo("", "Schuster: ropa para hombre, dama y niños, accesorios y prendas personalizadas desde una unidad. Tienda en Barranquilla. Pide por WhatsApp.");
+  useTitulo("", "Schuster, marca de ropa de Barranquilla: camisetas, buzos, jeans, joggers y accesorios para hombre, dama y niños. Pide por WhatsApp o visítanos.");
   const { hash } = useLocation();
   useEffect(() => {
     if (hash) document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" });
   }, [hash]);
-  const nuevos = productos.filter((p) => p.nuevo).sort(porNovedad);
   return (
     <>
-      <Portada />
-      <Secciones />
-      <Carril titulo="Lo nuevo" enlace="/tienda?orden=nuevo" lista={nuevos} id="titulo-nuevo" />
-      <Banda />
-      {tiene("personaliza") && <FranjaPersonaliza />}
-      <PorSeccion />
-      {tiene("comoPedir") && <ComoPedir />}
-      {tiene("contacto") && (
-        <section className="bloque bloque--contacto" id="contacto" aria-label="Contacto">
-          <Contacto />
-        </section>
-      )}
+      <Vitrina />
+      <Categorias />
+      <Destacados />
+      <BloqueSeccion seccion="dama" frase="Cortes entallados, tops y joggers para moverte todo el día." />
+      <LoNuevo />
+      <Dobles />
+      <BloqueSeccion seccion="hombre" frase="Básicos de algodón, chaquetas y jeans que combinan con todo." />
+      <Beneficios />
       <TiendaFisica />
     </>
   );

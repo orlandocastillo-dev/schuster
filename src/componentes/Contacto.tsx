@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { enlaceCorreo, enlaceWhatsApp, tienda } from "../datos";
 import { Icono, IconoWhatsApp } from "./Iconos";
 
-const TEMAS = ["Comprar ropa", "Prendas personalizadas", "Pedido para empresa, colegio o equipo", "Ya tengo mi diseño", "Otro"];
+const TEMAS = ["Comprar ropa", "Tallas y disponibilidad", "Pedido al por mayor", "Cambios y devoluciones", "Otro"];
 
 type Estado = "llenando" | "enviando" | "enviado" | "correo" | "error";
 

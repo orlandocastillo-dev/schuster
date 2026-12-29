@@ -269,7 +269,8 @@
       "estampado": "leon",
       "nuevo": false,
       "llegada": "2026-10-18",
-      "descripcion": "Camiseta de equipo con mangas en contraste. Pídelo con nombres y números para todo el equipo."
+      "descripcion": "Camiseta de equipo con mangas en contraste. Pídelo con nombres y números para todo el equipo.",
+      "marca": "reg"
     },
     {
       "id": "peto-entrenamiento",
@@ -287,7 +288,8 @@
       "estampado": "palabra",
       "nuevo": false,
       "llegada": "2026-08-25",
-      "descripcion": "Malla liviana para entrenar y separar equipos. Se puede numerar."
+      "descripcion": "Malla liviana para entrenar y separar equipos. Se puede numerar.",
+      "marca": "reg"
     },
     {
       "id": "camiseta-dama-leon",
@@ -538,7 +540,8 @@
       "estampado": "leon",
       "nuevo": false,
       "llegada": "2026-10-11",
-      "descripcion": "Para la escuela de fútbol o el equipo del colegio, con nombre y número."
+      "descripcion": "Para la escuela de fútbol o el equipo del colegio, con nombre y número.",
+      "marca": "reg"
     },
     {
       "id": "sudadera-infantil",
@@ -645,7 +648,8 @@
       "estampado": "palabra",
       "nuevo": false,
       "llegada": "2026-09-15",
-      "descripcion": "Rizo absorbente con la marca bordada en la franja."
+      "descripcion": "Rizo absorbente con la marca bordada en la franja.",
+      "marca": "reg"
     },
     {
       "id": "manga-deportiva",
@@ -662,7 +666,8 @@
       "estampado": "leon",
       "nuevo": false,
       "llegada": "2026-09-10",
-      "descripcion": "Protege del sol para correr, montar bicicleta o trabajar al aire libre."
+      "descripcion": "Protege del sol para correr, montar bicicleta o trabajar al aire libre.",
+      "marca": "reg"
     },
     {
       "id": "delantal-cocina",
@@ -680,7 +685,8 @@
       "estampado": "logo",
       "nuevo": false,
       "llegada": "2026-09-25",
-      "descripcion": "Dril resistente, bolsillo doble y tiras largas. Ideal para restaurantes y cafés."
+      "descripcion": "Dril resistente, bolsillo doble y tiras largas. Ideal para restaurantes y cafés.",
+      "marca": "reg"
     },
     {
       "id": "capa-barberia",
@@ -697,7 +703,8 @@
       "estampado": "logo",
       "nuevo": false,
       "llegada": "2026-10-06",
-      "descripcion": "Tela impermeable que no se pega el pelo, con broche al cuello."
+      "descripcion": "Tela impermeable que no se pega el pelo, con broche al cuello.",
+      "marca": "reg"
     },
     {
       "id": "visera-deportiva",
@@ -733,7 +740,8 @@
       "estampado": "logo",
       "nuevo": false,
       "llegada": "2026-08-28",
-      "descripcion": "Para tu negocio, tu equipo o tu evento, con el diseño que quieras."
+      "descripcion": "Para tu negocio, tu equipo o tu evento, con el diseño que quieras.",
+      "marca": "reg"
     },
     {
       "id": "gorro-cocina",
@@ -750,7 +758,8 @@
       "estampado": "palabra",
       "nuevo": false,
       "llegada": "2026-08-20",
-      "descripcion": "El gorro clásico de chef con la marca en la banda."
+      "descripcion": "El gorro clásico de chef con la marca en la banda.",
+      "marca": "reg"
     },
     {
       "id": "mug-ceramica",
@@ -768,7 +777,8 @@
       "estampado": "logo",
       "nuevo": false,
       "llegada": "2026-10-14",
-      "descripcion": "Cerámica de 11 onzas. Lo personalizamos con tu foto, tu frase o tu logo."
+      "descripcion": "Cerámica de 11 onzas. Lo personalizamos con tu foto, tu frase o tu logo.",
+      "marca": "reg"
     },
     {
       "id": "panoleta-leon",
@@ -804,7 +814,8 @@
       "estampado": "palabra",
       "nuevo": false,
       "llegada": "2026-08-18",
-      "descripcion": "Con cremallera, para lápices, cables o maquillaje."
+      "descripcion": "Con cremallera, para lápices, cables o maquillaje.",
+      "marca": "reg"
     },
     {
       "id": "cinta-portacarnet",
@@ -822,7 +833,8 @@
       "estampado": "palabra",
       "nuevo": false,
       "llegada": "2026-08-15",
-      "descripcion": "Cinta para el carné con gancho metálico. La hacemos con el nombre de tu empresa."
+      "descripcion": "Cinta para el carné con gancho metálico. La hacemos con el nombre de tu empresa.",
+      "marca": "reg"
     },
     {
       "id": "manilla-silicona",
@@ -840,7 +852,8 @@
       "estampado": "palabra",
       "nuevo": false,
       "llegada": "2026-08-12",
-      "descripcion": "Silicona flexible con la marca en relieve. Por docenas para eventos."
+      "descripcion": "Silicona flexible con la marca en relieve. Por docenas para eventos.",
+      "marca": "reg"
     }
   ]
 }

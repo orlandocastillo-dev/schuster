@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Volver } from "../componentes/Volver";
-import { color as colorDe, porNovedad, productos, SECCIONES, tallasDe, type Producto, type Seccion as Id } from "../datos";
+import { buscarProductos, color as colorDe, porNovedad, productos, SECCIONES, tallasDe, type Producto, type Seccion as Id } from "../datos";
 import { Icono } from "../componentes/Iconos";
 import { TarjetaProducto } from "../componentes/TarjetaProducto";
+import { Escena } from "../componentes/Escena";
 import { tiene } from "../avance";
 import { useAtraparFoco, useBloquearScroll, useTitulo } from "../lib/util";
 
@@ -64,7 +65,26 @@ export default function Seccion({ seccion }: { seccion?: Id }) {
     if (window.scrollY > arriba) window.scrollTo({ top: arriba, behavior: "smooth" });
   }, [filtrosTexto]);
 
-  const base = useMemo(() => (seccion ? productos.filter((p) => p.seccion === seccion) : productos), [seccion]);
+  const q = params.get("q")?.trim() ?? "";
+  const base = useMemo(() => {
+    const todos = q ? buscarProductos(q) : productos;
+    return seccion ? todos.filter((p) => p.seccion === seccion) : todos;
+  }, [seccion, q]);
+  const [columnas, setColumnas] = useState(() => {
+    try {
+      return Number(localStorage.getItem("schuster:columnas")) || 4;
+    } catch {
+      return 4;
+    }
+  });
+  const ponerColumnas = (n: number) => {
+    setColumnas(n);
+    try {
+      localStorage.setItem("schuster:columnas", String(n));
+    } catch {
+      /* modo privado */
+    }
+  };
   const tipos = [...new Set(base.map((p) => p.tipo))];
   const tallas = ORDEN_TALLAS.filter((t) => base.some((p) => tallasDe(p).includes(t)));
   const colores = [...new Set(base.flatMap((p) => p.colores))];
@@ -89,7 +109,8 @@ export default function Seccion({ seccion }: { seccion?: Id }) {
     setParams(p, { replace: true, preventScrollReset: true });
   }
 
-  const limpiar = () => setParams(sel.orden !== "nuevo" ? { orden: sel.orden } : {}, { replace: true, preventScrollReset: true });
+  const limpiar = () =>
+    setParams({ ...(sel.orden !== "nuevo" ? { orden: sel.orden } : {}), ...(q ? { q } : {}) }, { replace: true, preventScrollReset: true });
 
   const filtrados = base
     .filter((p: Producto) => !sel.tipo.length || sel.tipo.includes(p.tipo))
@@ -162,30 +183,35 @@ export default function Seccion({ seccion }: { seccion?: Id }) {
 
   return (
     <div className="seccion">
-      <header className="seccion__cabeza">
-        <div className="fila-volver">
-          <Volver />
+      <header className="seccion__banner">
+        <Escena id={seccion ?? (sel.orden === "nuevo" && params.has("orden") ? "nuevo" : "todo")} className="seccion__escena" />
+        <div className="seccion__titulos">
           <nav aria-label="Ruta" className="migas">
             <Link to="/">Inicio</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">{titulo}</span>
           </nav>
+          <h1 className="seccion__titulo" key={titulo}>
+            {q ? `“${q}”` : titulo}
+          </h1>
+          {q ? <p className="seccion__frase">Resultados de la búsqueda</p> : info && <p className="seccion__frase">{info.frase}</p>}
         </div>
-        <h1 className="titular titular--seccion" key={titulo}>
-          {titulo}
-        </h1>
-        {info && <p className="seccion__frase">{info.frase}</p>}
-        <div className="chips" aria-label="Tipos de prenda">
-          <button type="button" className="chip" aria-pressed={!sel.tipo.length} onClick={() => cambiar("tipo", "", false)}>
+      </header>
+      <div className="seccion__chips">
+        <div className="fila-volver">
+          <Volver />
+        </div>
+        <div className="pastillas pastillas--izq" aria-label="Tipos de prenda">
+          <button type="button" className="pastilla" aria-pressed={!sel.tipo.length} onClick={() => cambiar("tipo", "", false)}>
             Todo
           </button>
           {tipos.map((t) => (
-            <button key={t} type="button" className="chip" aria-pressed={sel.tipo.length === 1 && sel.tipo[0] === t} onClick={() => cambiar("tipo", t, false)}>
+            <button key={t} type="button" className="pastilla" aria-pressed={sel.tipo.length === 1 && sel.tipo[0] === t} onClick={() => cambiar("tipo", t, false)}>
               {t}
             </button>
           ))}
         </div>
-      </header>
+      </div>
 
       <div className="seccion__barra">
         {tiene("filtros") && (
@@ -193,6 +219,15 @@ export default function Seccion({ seccion }: { seccion?: Id }) {
             <Icono nombre="filtro" /> Filtrar {activos.length > 0 && <span className="contador">{activos.length}</span>}
           </button>
         )}
+        <div className="columnas" role="group" aria-label="Productos por fila">
+          {[2, 3, 4].map((n) => (
+            <button key={n} type="button" aria-pressed={columnas === n} onClick={() => ponerColumnas(n)} aria-label={`${n} por fila`} title={`${n} por fila`}>
+              {Array.from({ length: n }, (_, k) => (
+                <span key={k} />
+              ))}
+            </button>
+          ))}
+        </div>
         <p className="seccion__cuenta" aria-live="polite">
           {filtrados.length} {filtrados.length === 1 ? "producto" : "productos"}
         </p>
@@ -238,7 +273,7 @@ export default function Seccion({ seccion }: { seccion?: Id }) {
         <div className="seccion__lista">
           <h2 className="sr-only">Productos</h2>
           {filtrados.length ? (
-            <div className="cuadricula cuadricula--cambio" key={JSON.stringify(sel)}>
+            <div className="cuadricula cuadricula--cambio" data-columnas={columnas} key={JSON.stringify(sel) + q}>
               {filtrados.map((p, i) => (
                 <TarjetaProducto key={p.id} producto={p} retraso={Math.min(i, 8) * 50} prioridad={i < 4} />
               ))}

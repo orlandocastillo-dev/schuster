@@ -11,7 +11,6 @@ import "./estilos.css";
 
 // Las páginas más pesadas se cargan solo cuando alguien entra a ellas
 const Producto = lazy(() => import("./paginas/Producto"));
-const Personaliza = lazy(() => import("./paginas/Personaliza"));
 const GuiaTallasPagina = lazy(() => import("./paginas/GuiaTallasPagina"));
 const Legal = lazy(() => import("./paginas/Legal"));
 const ContactoPagina = lazy(() => import("./paginas/ContactoPagina"));
@@ -29,7 +28,6 @@ const rutas = [
       { path: "/infantil", element: <Seccion key="infantil" seccion="infantil" /> },
       { path: "/accesorios", element: <Seccion key="accesorios" seccion="accesorios" /> },
       { path: "/producto/:id", element: esperar(<Producto />) },
-      { path: "/personaliza", element: tiene("personaliza") ? esperar(<Personaliza />) : <Pronto titulo="Personaliza" /> },
       { path: "/guia-de-tallas", element: tiene("guia") ? esperar(<GuiaTallasPagina />) : <Pronto titulo="Guía de tallas" /> },
       { path: "/contacto", element: tiene("contacto") ? esperar(<ContactoPagina />) : <Pronto titulo="Contacto" /> },
       { path: "/terminos", element: tiene("legales") ? esperar(<Legal />) : <Pronto titulo="Información legal" /> },

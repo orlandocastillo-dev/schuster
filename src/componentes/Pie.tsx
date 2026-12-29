@@ -20,7 +20,7 @@ export function Pie() {
         <div className="pie__marca">
           <Logo className="pie__logo" titulo={tienda.nombre} />
           <p className="pie__lema">{tienda.lema}.</p>
-          <p className="pie__texto">Ropa para hombre, dama y niños, accesorios y prendas personalizadas desde una sola unidad. Tienda en Barranquilla.</p>
+          <p className="pie__texto">Marca de ropa de Barranquilla para hombre, dama y niños. Pide por WhatsApp o ven a la tienda.</p>
         </div>
         <nav className="pie__col" aria-label="Comprar">
           <h2>Comprar</h2>
@@ -30,9 +30,6 @@ export function Pie() {
                 <Link to={`/${s.id}`}>{s.nombre}</Link>
               </li>
             ))}
-            <li>
-              <Link to="/personaliza">Personaliza</Link>
-            </li>
             <li>
               <Link to="/tienda">Toda la tienda</Link>
             </li>
