@@ -20,6 +20,29 @@ function yaSeVio() {
 export function Entrada() {
   const [fase, setFase] = useState<"no" | "muestra" | "telon">(() => (yaSeVio() ? "no" : "muestra"));
   const suave = sinMovimiento();
+  // La animación arranca cuando la tienda ya terminó de armarse detrás,
+  // así el navegador no la interrumpe y se ve fluida también en celulares.
+  const [lista, setLista] = useState(false);
+
+  useEffect(() => {
+    if (fase !== "muestra" || lista) return;
+    let hecho = false;
+    const empezar = () => {
+      if (!hecho) {
+        hecho = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => setLista(true)));
+      }
+    };
+    const conReposo = "requestIdleCallback" in window;
+    const id = conReposo ? requestIdleCallback(empezar, { timeout: 1200 }) : setTimeout(empezar, 300);
+    const tope = setTimeout(empezar, 1400);
+    return () => {
+      hecho = true;
+      if (conReposo) cancelIdleCallback(id as number);
+      else clearTimeout(id as ReturnType<typeof setTimeout>);
+      clearTimeout(tope);
+    };
+  }, [fase, lista]);
 
   useEffect(() => {
     if (fase === "no") {
@@ -28,6 +51,7 @@ export function Entrada() {
     }
     document.documentElement.dataset.entrada = fase;
     if (fase === "muestra") {
+      if (!lista) return;
       const t = setTimeout(() => setFase("telon"), suave ? 900 : 3100);
       const saltar = (e: KeyboardEvent) => {
         if (["Escape", "Enter", " "].includes(e.key)) {
@@ -47,19 +71,19 @@ export function Entrada() {
       /* modo privado */
     }
     // La portada empieza a animarse mientras el telón sube
-    const listo = setTimeout(() => delete document.documentElement.dataset.entrada, 250);
-    const fin = setTimeout(() => setFase("no"), suave ? 500 : 1100);
+    const listo = setTimeout(() => delete document.documentElement.dataset.entrada, 600);
+    const fin = setTimeout(() => setFase("no"), suave ? 500 : 1200);
     return () => {
       clearTimeout(listo);
       clearTimeout(fin);
     };
-  }, [fase, suave]);
+  }, [fase, suave, lista]);
 
   if (fase === "no") return null;
 
   const lema = [...tienda.lema];
   return (
-    <div className={`entrada entrada--${fase}${suave ? " entrada--suave" : ""}`} onClick={() => setFase("telon")}>
+    <div className={`entrada entrada--${fase}${lista ? " entrada--lista" : ""}${suave ? " entrada--suave" : ""}`} onClick={() => setFase("telon")}>
       <div className="entrada__centro" aria-hidden="true">
         <div className="entrada__leon">
           <LeonTrazo />
